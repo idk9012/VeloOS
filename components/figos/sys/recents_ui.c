@@ -477,6 +477,19 @@ static void close_all(void)
     fig_confirm_show(true, t, NULL);
 }
 
+// For the assistant (voice_ui.c): an app closed by name, as a swipe up here does it; NULL: all of them.
+bool fig__recent_has(const fig_app_t *app)
+{
+    for (int i = 0; i < ringN; i++) if (ring[i] == app) return true;
+    return false;
+}
+void fig__recent_close(const fig_app_t *app)
+{
+    if (!app) { close_all(); return; }
+    fig__wasm_unload_id(app->id);
+    for (int i = ringN - 1; i >= 0; i--) if (ring[i] == app) ring_drop(i);
+}
+
 static void enter(void)
 {
     if (!fig__screen_mem(&R, sizeof *R, &FIG_SCREEN_RECENTS)) return;

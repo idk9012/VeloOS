@@ -431,7 +431,14 @@ static void heard(const uint8_t *m, int n)
         P.key = CP_ASK;
         snprintf(P.heard, sizeof P.heard, "%.*s", n - 4, m + 4);
         gemini_answers(false);
-    } else if (m[2] == 'G') note(m[3] == 3 ? "gemini stop" : "gemini open");
+    } else if (m[2] == 'G') {
+        note(m[3] == 3 ? "gemini stop" : "gemini open");
+        if (m[3] == 3) {                 // stop asking: what was still to come of the answer doesn't
+            int k = 0;
+            for (int i = 0; i < P.inN; i++) if (memcmp(P.in[i].b, "R1G", 3)) P.in[k++] = P.in[i];
+            P.inN = k;
+        }
+    }
     else if (m[2] == 'F' && n == 5) {
         if (m[4] != P.sosLast) note("sos %s", m[3] == 0x10 ? "fall" : "manual");      // (the same one again: the same call)
         P.sosLast = m[4];

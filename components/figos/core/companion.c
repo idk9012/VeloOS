@@ -69,6 +69,7 @@ static struct {
     uint32_t askV;
     int heardN, answerN, part;
     bool typed;                          // asked in words: what was asked is known here
+    bool heardAll;                       // the phone's last part of what it heard came
     char heard[256], answer[CP_ANSWER_MAX];
     // the player
     bool heardOf;                        // it said something since the link came
@@ -296,7 +297,7 @@ int cp_reply_voice(uint32_t key, voice_clip_t *c)
     req_t *r = clip_req();
     *r = (req_t){ .state = CP_SENDING };
     S->typed = false;
-    if (asks(key)) { S->heardN = S->answerN = S->part = 0; S->heard[0] = S->answer[0] = 0; S->askV++; }
+    if (asks(key)) { S->heardN = S->answerN = S->part = 0; S->heard[0] = S->answer[0] = 0; S->heardAll = false; S->askV++; }
     if (!cp_on()) { vc_free(c); fail(r, CP_ERR_OFFLINE); return FIG_ERR_OFFLINE; }
     S->clip = c; S->clipN = c->bytes;
     S->seq = 0; S->again = 0;
@@ -347,6 +348,7 @@ void cp_ask(cp_ask_t *o)
     o->state = S->ask.state; o->err = S->ask.err; o->version = S->askV;
     o->progress = S->clipN && asks(S->key) ? (float)S->clipAt / S->clipN : 0;
     o->heard = S->heard; o->answer = S->answer;
+    o->heard_all = S->heardAll;
 }
 int cp_ask_text(const char *s)
 {
@@ -358,7 +360,7 @@ int cp_ask_text(const char *s)
     memcpy(m + 4, s, n);
     clip_free();
     S->key = CP_ASK;
-    S->heardN = S->answerN = S->part = 0; S->heard[0] = S->answer[0] = 0; S->askV++;
+    S->heardN = S->answerN = S->part = 0; S->heard[0] = S->answer[0] = 0; S->heardAll = false; S->askV++;
     append(S->heard, sizeof S->heard, &S->heardN, m + 4, (int)n);
     S->typed = true;
     int rc = cp_send(m, 4 + (int)n);
@@ -393,6 +395,7 @@ static void on_gemini(const uint8_t *m, int n)           // m: after "R1G"
         clip_free();                                     // (it has the clip)
         S->ask.state = CP_WORKING;
         if (!S->typed) append(S->heard, sizeof S->heard, &S->heardN, m + 2, n - 2);
+        if (m[1] & 1) S->heardAll = true;
         break;
     case 0x21:                                           // the answer: part, flags (bit 0: the last), text
         if (n < 3) return;

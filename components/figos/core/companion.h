@@ -102,6 +102,7 @@ typedef struct {
     float progress;                      // of the clip, while CP_SENDING
     uint32_t version;                    // changes with the words
     const char *heard, *answer;          // UTF-8, "" until they come
+    bool heard_all;                      // heard is whole (a spoken one: the phone said so)
 } cp_ask_t;
 /// A question in words (≤ 124 bytes): answered as a spoken one is.
 int cp_ask_text(const char *utf8);

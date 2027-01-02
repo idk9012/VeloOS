@@ -68,6 +68,12 @@ const char *fig__nav_transition(void)
 float fig__drag_v;
 bool fig_nav_showing(const fig_screen_t *s) { return T.k == T_NONE && depth && fig_nav_top() == s; }
 bool fig_nav_on_stack(const fig_screen_t *s) { for (int i = 0; i < depth; i++) if (stack[i].s == s) return true; return false; }
+// The app in front, looking past the system's own screens over it (NULL: none).
+const fig_app_t *fig__nav_app(void)
+{
+    for (int i = depth - 1; i >= 0; i--) if (stack[i].s && stack[i].s->app) return stack[i].s->app;
+    return NULL;
+}
 
 #define HELD 24
 static struct { void **pp; const fig_screen_t *s; } *held;           // [HELD]

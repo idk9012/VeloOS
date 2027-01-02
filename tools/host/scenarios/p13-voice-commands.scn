@@ -1,0 +1,116 @@
+# Things said to Gemini that the watch does itself (core/voice_cmd.c, sys/voice_ui.c): brightness, sound, opening and
+# closing apps. Everything else is still Gemini's. The phone: companion_host.c
+companion on
+home
+wait 1
+drag 233 6 233 300 0.3
+wait 1
+companion gemini Turn up the brightness.|Sure, here is how.
+tap 233 420
+wait 0.5
+expect screen assistant
+expect text Ask Gemini
+voice 0
+wait 0.5
+shot 00-quiet
+voice 0.7
+wait 0.6
+shot 01-listening
+tap 233 233
+wait 2
+expect text Brightness
+shot 02-brightness
+
+companion gemini Set the volume to 4|ok
+tap 233 420
+wait 0.5
+tap 233 233
+wait 2
+expect text Watch volume
+
+companion gemini Open the timer|ok
+tap 233 420
+wait 0.5
+tap 233 233
+wait 1.3
+shot 03-opening
+wait 2
+expect app timer
+shot 04-timer
+
+drag 233 6 233 300 0.3
+wait 1
+companion gemini Why is the sky blue?|Sunlight scatters off the air, and blue light scatters the most.
+home
+wait 1
+drag 233 6 233 300 0.3
+wait 1
+tap 233 420
+wait 0.5
+voice 0.6
+wait 0.4
+tap 233 233
+wait 0.8
+shot 05-heard
+wait 3
+expect text scatters
+shot 06-answer
+
+home
+wait 1
+open timer
+wait 1
+drag 233 6 233 300 0.3
+wait 1
+home
+wait 1
+drag 233 6 233 300 0.3
+wait 1
+companion gemini Close the timer|ok
+tap 233 420
+wait 0.5
+voice 0.6
+wait 0.4
+tap 233 233
+wait 1.5
+voice 0
+shot 07-closing
+expect text Closing Timer
+wait 2
+home
+wait 1
+drag 233 6 233 300 0.3
+wait 1
+companion gemini Close this.|ok
+tap 233 420
+wait 0.5
+voice 0.6
+wait 0.4
+tap 233 233
+wait 2.5
+voice 0
+shot 08-close-nothing
+expect text No app is
+
+home
+wait 1
+
+# an app that isn't open, then one nobody has (Gemini's to answer)
+drag 233 6 233 300 0.3
+wait 1
+companion gemini Close the timer|ok
+tap 233 420
+wait 0.5
+voice 0.6
+wait 0.4
+tap 233 233
+wait 2.5
+expect text isn't open
+companion gemini Open the garage door|I can't do that from here.
+tap 233 420
+wait 0.5
+voice 0.6
+wait 0.4
+tap 233 233
+wait 4
+expect text can't do that

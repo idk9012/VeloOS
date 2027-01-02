@@ -15,7 +15,7 @@ wait 0.5
 voice 0
 tap 233 420
 wait 0.6
-expect text Listening
+expect text Ask Gemini
 shot 02-listening
 voice 0.7
 wait 1.2
@@ -35,7 +35,7 @@ drag 233 330 233 100 0.3
 wait 1.5
 drag 233 330 233 100 0.3
 wait 1.5
-expect target Ask again
+expect target EdgeButton
 shot 07-answer-scrolled
 companion gemini error 1
 tap 233 420
